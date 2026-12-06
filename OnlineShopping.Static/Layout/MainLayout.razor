@@ -1,0 +1,32 @@
+@inherits LayoutComponentBase
+@inject CatalogService Catalog
+@inject CartService CartSvc
+@inject FavoritesService FavSvc
+@inject ViewedService ViewedSvc
+
+<div class="app">
+    <main class="content">
+        @if (ready)
+        {
+            @Body
+        }
+        else
+        {
+            <p class="loading">Загрузка...</p>
+        }
+    </main>
+    <BottomNav />
+</div>
+
+@code {
+    private bool ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Catalog.LoadAsync();
+        await CartSvc.InitAsync();
+        await FavSvc.InitAsync();
+        await ViewedSvc.InitAsync();
+        ready = true;
+    }
+}

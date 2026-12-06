@@ -1,0 +1,19 @@
+@page "/"
+@inject CatalogService Catalog
+@inject RecommendationService RecSvc
+
+<HomeHeader />
+@if (Recommended.Count > 0)
+{
+    <RecommendedBlock Products="Recommended" />
+}
+<HomeTabs @bind-Active="activeTab" />
+<ProductGrid Products="Visible" />
+
+@code {
+    private string activeTab = "sale";
+
+    private List<Product> Visible => activeTab == "sale" ? Catalog.SaleItems : Catalog.NewItems;
+
+    private List<Product> Recommended => RecSvc.GetRecommended();
+}

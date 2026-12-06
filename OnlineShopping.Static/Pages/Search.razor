@@ -1,0 +1,24 @@
+@page "/search"
+@inject CatalogService Catalog
+
+<HomeHeader Value="@(Q ?? "")" />
+
+@if (string.IsNullOrWhiteSpace(Q))
+{
+    <p class="empty">Введите название товара</p>
+}
+else if (Results.Count == 0)
+{
+    <p class="empty">Ничего не найдено</p>
+}
+else
+{
+    <h2 class="ptitle">Результаты: «@Q»</h2>
+    <ProductGrid Products="Results" />
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Q { get; set; }
+
+    private List<Product> Results => Catalog.Search(Q ?? "");
+}

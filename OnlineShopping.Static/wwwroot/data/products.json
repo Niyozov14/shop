@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "name": "Металлическая тряпка для уборки кухни",
+    "description": null,
+    "price": 0.6,
+    "oldPrice": 2,
+    "imageUrl": "images/1.jpg",
+    "isNew": false,
+    "categoryId": 0,
+    "sizes": null,
+    "colors": null
+  },
+  {
+    "id": 2,
+    "name": "Чехол для обуви POPULAR broun",
+    "description": null,
+    "price": 3,
+    "oldPrice": 30,
+    "imageUrl": "images/2.jpg",
+    "isNew": false,
+    "categoryId": 0,
+    "sizes": null,
+    "colors": null
+  },
+  {
+    "id": 3,
+    "name": "Органайзер для хранения мелочей OR-1",
+    "description": null,
+    "price": 15,
+    "oldPrice": 30,
+    "imageUrl": "images/3.jpg",
+    "isNew": false,
+    "categoryId": 0,
+    "sizes": null,
+    "colors": null
+  },
+  {
+    "id": 4,
+    "name": "Мужской кошелёк",
+    "description": null,
+    "price": 19,
+    "oldPrice": null,
+    "imageUrl": "images/4.jpg",
+    "isNew": true,
+    "categoryId": 0,
+    "sizes": null,
+    "colors": null
+  },
+  {
+    "id": 5,
+    "name": "Ёлочные игрушки шары глянцевые 6 шт",
+    "description": null,
+    "price": 24.5,
+    "oldPrice": 25,
+    "imageUrl": "images/5.jpg",
+    "isNew": true,
+    "categoryId": 0,
+    "sizes": null,
+    "colors": null
+  },
+  {
+    "id": 6,
+    "name": "Игрушка антистресс сквиш-бао",
+    "description": null,
+    "price": 14,
+    "oldPrice": 40,
+    "imageUrl": "images/6.jpg",
+    "isNew": true,
+    "categoryId": 0,
+    "sizes": null,
+    "colors": null
+  }
+]

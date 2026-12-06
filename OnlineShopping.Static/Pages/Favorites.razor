@@ -1,0 +1,24 @@
+@page "/favorites"
+@inject FavoritesService FavSvc
+@implements IDisposable
+
+<header class="ptop center">
+    <h1>Избранное</h1>
+</header>
+
+@if (FavSvc.Items.Count == 0)
+{
+    <p class="empty">Пока ничего нет</p>
+}
+else
+{
+    <ProductGrid Products="FavSvc.Items.ToList()" />
+}
+
+@code {
+    protected override void OnInitialized() => FavSvc.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => FavSvc.Changed -= OnChanged;
+}

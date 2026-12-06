@@ -1,0 +1,114 @@
+@page "/cart"
+@using System.Text
+@inject CartService CartSvc
+@inject CatalogService Catalog
+@inject NavigationManager Nav
+@implements IDisposable
+
+<header class="ptop center">
+    <h1>Корзина</h1>
+</header>
+
+<div class="selrow">
+    <label class="check-all">
+        <input type="checkbox" checked="@AllSelected" @onchange="e => CartSvc.SetAllSelected((bool)e.Value!)" />
+        <span class="box"></span>
+        Выбрать все
+    </label>
+</div>
+
+@if (CartSvc.Items.Count == 0)
+{
+    <p class="empty">Корзина пуста</p>
+}
+else
+{
+    <section class="clist">
+        @foreach (var item in CartSvc.Items)
+        {
+            <div class="crow">
+                <label class="check">
+                    <input type="checkbox" checked="@item.Selected" @onchange="e => Toggle(item, (bool)e.Value!)" />
+                    <span class="box"></span>
+                </label>
+
+                <img src="@item.Product.ImageUrl" alt="" />
+
+                <div class="cinfo">
+                    <div class="cprice">@item.Product.Price.ToString("0.00") TJS</div>
+                    <div class="cname">@item.Product.Name</div>
+                    @if (Options(item) != "")
+                    {
+                        <div class="opts">@Options(item)</div>
+                    }
+
+                    <div class="qty">
+                        <button type="button" @onclick="() => CartSvc.ChangeQuantity(item, -1)">−</button>
+                        <span>@item.Quantity</span>
+                        <button type="button" @onclick="() => CartSvc.ChangeQuantity(item, 1)">+</button>
+                    </div>
+                </div>
+
+                <button type="button" class="trash" aria-label="Удалить" @onclick="() => CartSvc.Remove(item)">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                </button>
+            </div>
+        }
+    </section>
+}
+
+<div class="checkout">
+    <div>
+        <div class="label">Цена</div>
+        <div class="total">@CartSvc.Total.ToString("0.00") TJS</div>
+    </div>
+    <a class="order @(CartSvc.Total == 0 ? "off" : "")" href="@WaLink" target="_blank" rel="noopener">Заказать в WhatsApp</a>
+</div>
+
+@code {
+    private bool AllSelected => CartSvc.Items.Count > 0 && CartSvc.Items.All(i => i.Selected);
+
+    private static string Options(CartItem i) =>
+        string.Join(", ", new[] { i.Size is null ? null : "Размер: " + i.Size, i.Color is null ? null : "Цвет: " + i.Color }
+            .Where(x => x is not null));
+
+    private string WaLink
+    {
+        get
+        {
+            var selected = CartSvc.Items.Where(i => i.Selected).ToList();
+            if (selected.Count == 0) return "#";
+
+            var sb = new StringBuilder();
+            sb.AppendLine("Здравствуйте! Хочу заказать:");
+            sb.AppendLine();
+
+            var n = 1;
+            foreach (var i in selected)
+            {
+                sb.AppendLine($"{n}. {i.Product.Name}");
+                if (Options(i) != "") sb.AppendLine($"   {Options(i)}");
+                sb.AppendLine($"   {i.Quantity} × {i.Product.Price:0.00} = {i.Product.Price * i.Quantity:0.00} TJS");
+                sb.AppendLine($"   {Nav.BaseUri}productpage/{i.Product.Id}");
+                n++;
+            }
+
+            sb.AppendLine();
+            sb.AppendLine($"Итого: {CartSvc.Total:0.00} TJS");
+
+            return $"https://wa.me/{Catalog.WhatsAppPhone}?text={Uri.EscapeDataString(sb.ToString())}";
+        }
+    }
+
+    private void Toggle(CartItem item, bool value)
+    {
+        item.Selected = value;
+        CartSvc.Notify();
+    }
+
+    protected override void OnInitialized() => CartSvc.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => CartSvc.Changed -= OnChanged;
+}

@@ -1,0 +1,60 @@
+@inject FavoritesService FavSvc
+@inject CatalogService Catalog
+@inject NavigationManager Nav
+@implements IDisposable
+
+<div class="card">
+    <div class="photo">
+        @if (!string.IsNullOrEmpty(Product.ImageUrl))
+        {
+            <a href="productpage/@Product.Id" class="imglink"><img src="@Product.ImageUrl" alt="@Product.Name" /></a>
+        }
+
+        @if (Product.DiscountPercent > 0)
+        {
+            <span class="discount">-@Product.DiscountPercent%</span>
+        }
+
+        <button type="button" class="heart @(Liked ? "liked" : "")" @onclick="() => FavSvc.Toggle(Product)" aria-label="Избранное">
+            <svg viewBox="0 0 24 24" stroke-width="2">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="prices">
+        <span class="price @(Product.DiscountPercent > 0 ? "sale" : "")">@Product.Price.ToString("0.00") TJS</span>
+        @if (Product.DiscountPercent > 0)
+        {
+            <span class="old">@Product.OldPrice!.Value.ToString("0.00") TJS</span>
+        }
+    </div>
+
+    <a href="productpage/@Product.Id" class="name">@Product.Name</a>
+
+    <a class="wa" href="@WaLink" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.2-.2.3 0 .6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.3z"/></svg>
+        WhatsApp
+    </a>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Product Product { get; set; } = default!;
+
+    private bool Liked => FavSvc.IsFavorite(Product.Id);
+
+    private string WaLink
+    {
+        get
+        {
+            var text = $"Здравствуйте! Интересует: {Product.Name}\n{Product.Price:0.00} TJS\n{Nav.BaseUri}productpage/{Product.Id}";
+            return $"https://wa.me/{Catalog.WhatsAppPhone}?text={Uri.EscapeDataString(text)}";
+        }
+    }
+
+    protected override void OnInitialized() => FavSvc.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => FavSvc.Changed -= OnChanged;
+}

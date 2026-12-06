@@ -1,0 +1,13 @@
+<div class="tabs">
+    <button type="button" class="@TabClass("sale")" @onclick='() => Select("sale")'>Распродажа</button>
+    <button type="button" class="@TabClass("new")" @onclick='() => Select("new")'>Новинки</button>
+</div>
+
+@code {
+    [Parameter] public string Active { get; set; } = "sale";
+    [Parameter] public EventCallback<string> ActiveChanged { get; set; }
+
+    private string TabClass(string tab) => tab == Active ? "tab active" : "tab";
+
+    private async Task Select(string tab) => await ActiveChanged.InvokeAsync(tab);
+}

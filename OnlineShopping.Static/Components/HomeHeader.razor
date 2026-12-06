@@ -1,0 +1,39 @@
+@inject NavigationManager Nav
+
+<header class="home-header">
+    <a href="categories" class="menu-btn" aria-label="Меню">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+    </a>
+
+    <div class="hsearch">
+        <button type="button" class="go" @onclick="Go" aria-label="Найти">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+            </svg>
+        </button>
+        <input type="text" placeholder="Найти в магазине..."
+               @bind="query" @bind:event="oninput" @onkeydown="OnKeyDown" />
+    </div>
+</header>
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+
+    private string query = "";
+
+    protected override void OnParametersSet() => query = Value;
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") Go();
+    }
+
+    private void Go()
+    {
+        var q = query.Trim();
+        if (q.Length == 0) return;
+        Nav.NavigateTo($"search?q={Uri.EscapeDataString(q)}");
+    }
+}

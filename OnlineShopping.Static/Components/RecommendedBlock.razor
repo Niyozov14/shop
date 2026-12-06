@@ -1,0 +1,18 @@
+<section class="recommended">
+    <div class="head">
+        <h2>Рекомендуемый</h2>
+    </div>
+
+    <div class="scroller">
+        @foreach (var p in Products)
+        {
+            <div class="item">
+                <ProductCard Product="p" @key="p.Id" />
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter] public List<Product> Products { get; set; } = new();
+}

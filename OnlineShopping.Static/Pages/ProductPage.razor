@@ -1,0 +1,135 @@
+@page "/productpage/{Id:int}"
+@inject CatalogService Catalog
+@inject CartService CartSvc
+@inject FavoritesService FavSvc
+@inject ViewedService ViewedSvc
+@implements IDisposable
+
+<a href="" class="pback" aria-label="Назад">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+</a>
+
+@if (product is null)
+{
+    <p class="empty">Товар не найден</p>
+}
+else
+{
+    <div class="pphoto">
+        <img src="@product.ImageUrl" alt="@product.Name" />
+        @if (product.DiscountPercent > 0)
+        {
+            <span class="discount big">-@product.DiscountPercent%</span>
+        }
+    </div>
+
+    <section class="pinfo">
+        <div class="prices left">
+            <span class="price big @(product.DiscountPercent > 0 ? "sale" : "")">@product.Price.ToString("0.00") TJS</span>
+            @if (product.DiscountPercent > 0)
+            {
+                <span class="old">@product.OldPrice!.Value.ToString("0.00") TJS</span>
+            }
+        </div>
+        <h1 class="pname">@product.Name</h1>
+
+        @if (SizeList.Length > 0)
+        {
+            <div class="opt">
+                <span class="optname">Размер</span>
+                <div class="chips">
+                    @foreach (var s in SizeList)
+                    {
+                        var v = s;
+                        <button type="button" class="chip @(size == v ? "on" : "")" @onclick="() => size = v">@v</button>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (ColorList.Length > 0)
+        {
+            <div class="opt">
+                <span class="optname">Цвет</span>
+                <div class="chips">
+                    @foreach (var c in ColorList)
+                    {
+                        var v = c;
+                        <button type="button" class="chip @(color == v ? "on" : "")" @onclick="() => color = v">@v</button>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(cartMsg))
+        {
+            <p class="cartmsg @(cartOk ? "ok" : "bad")">@cartMsg</p>
+        }
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(product.Description))
+    {
+        <section class="pdesc">
+            <h2>Описание</h2>
+            <p>@product.Description</p>
+        </section>
+    }
+
+    <div class="pbar">
+        <button type="button" class="pheart @(IsFav ? "liked" : "")" @onclick="() => FavSvc.Toggle(product)" aria-label="Избранное">
+            <svg viewBox="0 0 24 24" stroke-width="2">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </button>
+        <button type="button" class="padd" @onclick="AddToCart">В корзину</button>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Product? product;
+    private string? size;
+    private string? color;
+    private string cartMsg = "";
+    private bool cartOk;
+
+    private bool IsFav => product is not null && FavSvc.IsFavorite(product.Id);
+
+    private string[] SizeList => Split(product?.Sizes);
+    private string[] ColorList => Split(product?.Colors);
+
+    private static string[] Split(string? value) =>
+        string.IsNullOrWhiteSpace(value)
+            ? Array.Empty<string>()
+            : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    protected override void OnInitialized() => FavSvc.Changed += OnChanged;
+
+    protected override void OnParametersSet()
+    {
+        product = Catalog.GetById(Id);
+        size = null;
+        color = null;
+        cartMsg = "";
+        if (product is not null) ViewedSvc.Add(product);
+    }
+
+    private void AddToCart()
+    {
+        if (product is null) return;
+
+        if (SizeList.Length > 0 && size is null) { cartMsg = "Выберите размер"; cartOk = false; return; }
+        if (ColorList.Length > 0 && color is null) { cartMsg = "Выберите цвет"; cartOk = false; return; }
+
+        CartSvc.Add(product, size, color);
+        cartMsg = "Добавлено в корзину";
+        cartOk = true;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => FavSvc.Changed -= OnChanged;
+}

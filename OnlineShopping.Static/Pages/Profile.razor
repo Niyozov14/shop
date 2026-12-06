@@ -1,0 +1,56 @@
+@page "/profile"
+@inject CartService CartSvc
+@inject FavoritesService FavSvc
+@inject ViewedService ViewedSvc
+@implements IDisposable
+
+<header class="ptop-blue">
+    <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    </div>
+    <div class="uname">Профиль</div>
+</header>
+
+<section class="tiles">
+    <a class="tile" href="cart">
+        <div class="ttitle">Корзина</div>
+        <div class="tsub">@CartSvc.Count товара</div>
+    </a>
+    <a class="tile" href="favorites">
+        <div class="ttitle">Избранное</div>
+        <div class="tsub">@FavSvc.Items.Count товара</div>
+    </a>
+</section>
+
+@if (ViewedSvc.Items.Count > 0)
+{
+    <section class="viewed">
+        <h2>Вы смотрели</h2>
+        <div class="scroller">
+            @foreach (var p in ViewedSvc.Items)
+            {
+                <div class="item">
+                    <ProductCard Product="p" @key="p.Id" />
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        CartSvc.Changed += OnChanged;
+        FavSvc.Changed += OnChanged;
+        ViewedSvc.Changed += OnChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        CartSvc.Changed -= OnChanged;
+        FavSvc.Changed -= OnChanged;
+        ViewedSvc.Changed -= OnChanged;
+    }
+}

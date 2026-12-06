@@ -1,0 +1,10 @@
+<div class="grid">
+    @foreach (var p in Products)
+    {
+        <ProductCard Product="p" @key="p.Id" />
+    }
+</div>
+
+@code {
+    [Parameter] public List<Product> Products { get; set; } = new();
+}
